@@ -1,0 +1,14 @@
+{
+  "name": "hstack",
+  "description": "Hanniel Hu's Claude Code skills.",
+  "owner": {
+    "name": "Hanniel Hu"
+  },
+  "plugins": [
+    {
+      "name": "hstack",
+      "source": "./",
+      "description": "Skills for Claude Code, starting with research-report: a question in, one self-contained HTML report with re-checked sources out."
+    }
+  ]
+}

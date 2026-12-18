@@ -1,0 +1,13 @@
+{
+  "name": "hstack",
+  "version": "0.1.0",
+  "description": "Hanniel Hu's Claude Code skills. First one: research-report, which researches a question with parallel subagents, re-checks the sources and writes one self-contained HTML report.",
+  "author": {
+    "name": "Hanniel Hu",
+    "url": "https://github.com/hanniel"
+  },
+  "homepage": "https://github.com/hanniel/hstack",
+  "repository": "https://github.com/hanniel/hstack",
+  "license": "MIT",
+  "keywords": ["hstack", "research", "report", "subagents", "citations", "html"]
+}

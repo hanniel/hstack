@@ -1,0 +1,54 @@
+{
+  "title": "Demo report: fake numbers to test the renderer",
+  "question": "Does the renderer handle line charts, forecast bars and inline sources?",
+  "date": "2026-12-15",
+  "lede": "Fixture only. All numbers and sources are invented [demo-s1].",
+  "bottom_line": [
+    { "text": "Line charts with two series render [demo-s1].", "confidence": "high" },
+    { "text": "Forecast bars are drawn lighter and labelled [demo-s2].", "confidence": "low" }
+  ],
+  "key_numbers": [{ "value": "42", "label": "Fake headline number", "kind": "data", "source": "demo-s1" }],
+  "sections": [
+    {
+      "id": "charts",
+      "title": "Charts",
+      "summary": "Both chart types with fake data.",
+      "points": [{ "text": "A forecast point [demo-s2].", "kind": "forecast" }],
+      "charts": [
+        {
+          "type": "line",
+          "title": "Fake series over time",
+          "unit": "%",
+          "kind": "data",
+          "source": ["demo-s1"],
+          "caption": "Invented values.",
+          "series": [
+            { "name": "Series A", "data": [{ "label": "2021", "value": 4 }, { "label": "2022", "value": 9 }, { "label": "2023", "value": 15 }, { "label": "2024", "value": 22 }, { "label": "2025", "value": 31 }] },
+            { "name": "Series B", "data": [{ "label": "2021", "value": 2 }, { "label": "2022", "value": 3 }, { "label": "2023", "value": 5 }, { "label": "2024", "value": 6 }, { "label": "2025", "value": 9 }] }
+          ]
+        },
+        {
+          "type": "bar",
+          "title": "Fake market size, measured and projected",
+          "unit": "EUR bn",
+          "kind": "data",
+          "source": ["demo-s1"],
+          "caption": "Invented values; 2027 and 2030 are projections.",
+          "data": [
+            { "label": "2024", "value": 12 },
+            { "label": "2025", "value": 15.5 },
+            { "label": "2027", "value": 24, "forecast": true },
+            { "label": "2030", "value": 40, "forecast": true }
+          ]
+        }
+      ]
+    }
+  ],
+  "tensions": ["Fake disagreement [demo-s1, demo-s2]."],
+  "watch": ["Nothing, this is a fixture."],
+  "method": "Fixture for render.mjs and check.mjs. Not research.",
+  "sources": [
+    { "id": "demo-s1", "title": "Example dataset", "publisher": "Example Org", "url": "https://example.com/data", "date": "2026-01-01", "type": "primary", "verified": "verified" },
+    { "id": "demo-s2", "title": "Example forecast", "publisher": "Example Consultancy", "url": "https://example.com/forecast", "date": "2026-02-01", "type": "secondary", "verified": "partial" }
+  ]
+}
