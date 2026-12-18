@@ -1,4 +1,4 @@
-/* Inlined into every report by render.mjs. Tokens follow docs/design.md (Medium-inspired editorial).
+/* Inlined into every report by render.mjs. Tokens follow docs/design.md (Blog-inspired editorial).
    No fonts are loaded: a report must open offline and travel as one file.
    Weight comes from size and space, not boldness: serif headings at regular weight, hairlines instead of boxes. */
 :root {
