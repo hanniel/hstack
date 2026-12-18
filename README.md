@@ -1,6 +1,6 @@
 # hstack
 
-The [Claude Code](https://code.claude.com) skills I use myself, packaged as a plugin. There is one so far, more will follow.
+The [Claude Code](https://code.claude.com) skills I use myself, packaged as a plugin. There is the first public one so far, more will follow.
 
 | Skill | Use it when |
 | :-- | :-- |
