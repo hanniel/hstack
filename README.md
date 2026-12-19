@@ -1,6 +1,8 @@
-# hstack
+# hstack: Claude Code skills for deep research with checked sources
 
-The [Claude Code](https://code.claude.com) skills I use myself, packaged as a plugin. There is the first public one so far, more will follow.
+hstack is a free, open source plugin for [Claude Code](https://code.claude.com) by [Hanniel Hu](https://hanniel.de). Its first skill, `research-report`, turns a question into a cited research report: parallel subagents do the research, separate subagents re-check the sources, and you get one HTML file you can share.
+
+These are the skills I use myself. This is the first public one, more will follow.
 
 | Skill | Use it when |
 | :-- | :-- |
@@ -34,13 +36,15 @@ ln -s "$PWD/hstack/skills/research-report" ~/.claude/skills/research-report
 
 </details>
 
-## research-report
+## research-report: deep research in Claude Code
+
+Ask a question in plain words:
 
 ```
 /hstack:research-report How will ecommerce change with the rise of AI agents?
 ```
 
-What happens:
+### How it works
 
 1. **Frame.** Claude picks 4-6 perspectives on the question. One is always a skeptic that looks for counter-evidence.
 2. **Research.** One subagent per perspective works in parallel. Each must open every source it cites and record the exact quote or number.
@@ -66,12 +70,22 @@ Reports are saved as `research-reports/<date>-<slug>.html` in the folder you sta
 
 Next to the reports, `_work/<slug>/` keeps the findings, the verdicts and `report.json`, so you can trace where a sentence came from.
 
-### Good to know
+### Questions
 
-- A run starts about 7-9 subagents, so it uses noticeably more of your plan than a normal question.
-- The check confirms that a source says what the report claims. It does not confirm that the source is right. Open the source before you rely on a number.
-- Some pages block automated access. Those sources are marked "not re-checked" in the source list.
-- Reports are written in English.
+**Does it need an API key?**
+No. It runs inside Claude Code on your existing plan.
+
+**How much of my plan does a report use?**
+Noticeably more than a normal question, because a run starts about 7-9 subagents.
+
+**Can I trust the citations?**
+The check confirms that a source says what the report claims. It does not confirm that the source is right. Open the source before you rely on a number.
+
+**What if a website blocks automated access?**
+The source is marked "not re-checked" in the source list.
+
+**Which languages does it support?**
+Reports are written in English.
 
 ### Make it yours
 
@@ -81,6 +95,14 @@ Everything is in [`skills/research-report/`](./skills/research-report). Change t
 node skills/research-report/render.mjs examples/demo-report.json examples/demo-report.html
 node skills/research-report/check.mjs examples/demo-report.json examples/demo-report.html
 ```
+
+## About me
+
+I'm [Hanniel Hu](https://hanniel.de), a UX and product designer with over 10 years of experience, based in Düsseldorf, Germany. I turn business problems into clear decisions, then design and build what follows: shopping journeys, complex flows, design systems, and sites that teams can run on their own.
+
+I chose HTML as the format for `research-report` because the reports are for humans, not (only) machines.
+
+[Portfolio](https://hanniel.de) · [LinkedIn](https://www.linkedin.com/in/hannielhu/)
 
 ## License
 
