@@ -6,10 +6,14 @@ Inputs (filled in by the skill):
 
 - Checklist: {{CHECKLIST}} (a JSON array: `{ "source": id, "url": ..., "evidence": ["exact quote or number", ...] }`)
 - Write your result to: {{OUT}}
+- Page reader for long pages: {{PAGE_TEXT}}
 
 ## How to check
 
 1. For each entry, open the URL with WebFetch. Do not use WebSearch to "find it somewhere else"; the cited URL is what gets checked. If WebFetch is not available to you, stop and say so.
+   - WebFetch cuts long pages off. If any evidence string is not found, run `node {{PAGE_TEXT}} --checklist '{{CHECKLIST}}' --source <id>` before you decide. It searches the full page for every quoted part of the evidence. Use `node {{PAGE_TEXT}} '<url>' --from <offset> --chars 20000` to read around a spot. Never copy evidence text into a shell command.
+   - NOT FOUND from that script means no exact match: numbers from a table and reworded quotes still need your own look. Only call evidence missing when you have seen the relevant part of the page, or the whole page was searched.
+   - If WebFetch is refused (403, paywall), the verdict is `unreachable`. Don't use the script to get around it.
 2. For each evidence string, decide whether the page contains it: the same number, or the same wording (small differences in punctuation, rounding shown on the page, or a table cell instead of prose are fine). A number that differs, or wording that cannot be found, is not a match.
 3. Verdict per source:
    - `verified`: the page loaded and every evidence string was found.

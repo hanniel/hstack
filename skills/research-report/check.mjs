@@ -38,7 +38,7 @@ const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
 for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) if (!ids.has(target)) fails.push(`Broken in-page link #${target}`);
 
 // Source rules.
-const byId = new Map(r.sources.map((s) => [s.id, s]));
+const byId = new Map(r.sources.flatMap((s) => [s.id, ...(s.aliases ?? [])].map((id) => [id, s])));
 const citedIds = new Set();
 const walk = (v) => {
   if (typeof v === 'string') for (const [, ids] of v.matchAll(/\[([a-z]+-s\d+(?:\s*,\s*[a-z]+-s\d+)*)\]/g)) ids.split(/\s*,\s*/).forEach((id) => citedIds.add(id));
@@ -73,7 +73,7 @@ for (const b of r.bottom_line) {
   if (allSecondary(ids)) warns.push(`Bottom-line item rests only on secondary sources: "${b.text.slice(0, 60)}"`);
 }
 
-const cited = [...citedIds].map((id) => byId.get(id)).filter(Boolean);
+const cited = [...new Set([...citedIds].map((id) => byId.get(id)).filter(Boolean))];
 const primaryShare = cited.length ? cited.filter((s) => s.type === 'primary').length / cited.length : 0;
 if (primaryShare < 0.5) warns.push(`Only ${Math.round(primaryShare * 100)}% of cited sources are primary`);
 if (r.bottom_line.length > 6) warns.push(`Bottom line has ${r.bottom_line.length} items; 3-5 reads better`);

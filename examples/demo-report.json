@@ -13,7 +13,7 @@
       "id": "charts",
       "title": "Charts",
       "summary": "Both chart types with fake data.",
-      "points": [{ "text": "A forecast point [demo-s2].", "kind": "forecast" }],
+      "points": [{ "text": "A forecast point [demo-s2].", "kind": "forecast" }, { "text": "Code in backticks, with markup inside left alone: `render.mjs --title \"**not bold**\" <out.html>` [demo-s1].", "kind": "fact" }],
       "charts": [
         {
           "type": "line",

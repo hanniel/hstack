@@ -1,6 +1,6 @@
 {
   "name": "hstack",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Hanniel Hu's Claude Code skills. First one: research-report, which researches a question with parallel subagents, re-checks the sources and writes one self-contained HTML report.",
   "author": {
     "name": "Hanniel Hu",

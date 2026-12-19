@@ -21,27 +21,31 @@ const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // Sources are numbered in order of first citation, so the list reads top to bottom like the report.
-const sourceById = new Map(r.sources.map((s) => [s.id, s]));
+// An alias is the ID another agent gave the same page (see merge.mjs).
+const sourceById = new Map(r.sources.flatMap((s) => [s.id, ...(s.aliases ?? [])].map((id) => [id, s])));
 const order = [];
 const num = (id) => {
   if (!sourceById.has(id)) throw new Error(`Cited source not in sources: ${id}`);
-  let i = order.indexOf(id);
-  if (i === -1) i = order.push(id) - 1;
+  const main = sourceById.get(id).id;
+  let i = order.indexOf(main);
+  if (i === -1) i = order.push(main) - 1;
   return i + 1;
 };
 const cite = (ids) =>
-  `<sup class="cite">${[].concat(ids)
-    .map((id) => {
-      const n = num(id);
-      return `<a href="#src-${n}" aria-label="Source ${n}">[${n}]</a>`;
-    })
+  `<sup class="cite">${[...new Set([].concat(ids).map(num))]
+    .map((n) => `<a href="#src-${n}" aria-label="Source ${n}">[${n}]</a>`)
     .join('')}</sup>`;
 
-// Inline markup in text fields: **bold** and citation markers like [pay-s1] or [pay-s1, reg-s2].
-const fmt = (text) =>
-  esc(text)
+// Inline markup in text fields: `code`, **bold** and citation markers like [pay-s1] or [pay-s1, reg-s2].
+const fmt = (text) => {
+  // Code is set aside first, so nothing inside it is read as markup. A NUL cannot occur in the text itself.
+  const code = [];
+  return esc(String(text ?? '').replaceAll('\0', ''))
+    .replace(/`([^`]+)`/g, (_, c) => `\0${code.push(c) - 1}\0`)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\s*\[([a-z]+-s\d+(?:\s*,\s*[a-z]+-s\d+)*)\]/g, (_, ids) => cite(ids.split(/\s*,\s*/)));
+    .replace(/\s*\[([a-z]+-s\d+(?:\s*,\s*[a-z]+-s\d+)*)\]/g, (_, ids) => cite(ids.split(/\s*,\s*/)))
+    .replace(/\0(\d+)\0/g, (_, i) => `<code>${code[i]}</code>`);
+};
 
 const KIND = { data: 'Data', fact: 'Fact', forecast: 'Forecast', opinion: 'Opinion' };
 const kind = (k) => (k ? `<span class="kind kind-${esc(k)}">${KIND[k] ?? esc(k)}</span>` : '');

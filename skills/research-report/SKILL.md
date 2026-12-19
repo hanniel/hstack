@@ -17,6 +17,7 @@ Files this skill uses (all in the same folder as this SKILL.md):
 | `verifier.md` | Brief for the verification subagents. |
 | `schema.md` | Shape of `report.json`, the input of the renderer. |
 | `merge.mjs` | Merges findings, writes verification checklists and `digest.md`. |
+| `page-text.mjs` | Reads the full text of long pages, which fetch tools cut off. Used by both kinds of subagent. |
 | `render.mjs` | `report.json` to HTML, inlines `report.css`. |
 | `check.mjs` | Gate before the report counts as done. |
 
@@ -32,14 +33,15 @@ Settle these four values first and use them as absolute paths everywhere below. 
 The scripts need Node 18 or newer and nothing else. If `node` is missing, say so and stop before spending tokens on research.
 
 1. **Frame.** Restate the question in one sentence. Pick 4-6 perspectives that together cover it, always including one skeptic lens (counter-evidence, failures, slower-than-forecast case) and, where it applies, a regulation/trust lens. Give each a short ID prefix (lowercase letters) and a focus line naming what to look at and which primary sources are likely. Tell the user the perspectives in one short list and go on; don't wait for approval unless the question is ambiguous.
-2. **Research in parallel.** Spawn one `general-purpose` subagent per perspective, `model: sonnet`, `run_in_background: true`, all in one message. Prompt: "Read `$S/researcher.md` first and follow it exactly", then the placeholder values (QUESTION, PERSPECTIVE, FOCUS, OUT=`$W/findings-<prefix>.json`, PREFIX, DATE), and "Do not write any other file." Wait for all to finish. If one reports that it lacks WebSearch/WebFetch, stop and tell the user.
-3. **Merge.** `node $S/merge.mjs $W 3`. Read its counts.
-4. **Verify in parallel.** One `general-purpose` subagent per `checklist-<n>.json`, `model: haiku`, background: "Read `$S/verifier.md` first and follow it exactly. CHECKLIST=`$W/checklist-<n>.json`, OUT=`$W/verdicts-<n>.json`. Do not write any other file." Then run `merge.mjs` again; `sources.json` now carries `verified` per source.
+2. **Research in parallel.** Spawn one `general-purpose` subagent per perspective, `model: sonnet`, `run_in_background: true`, all in one message. Prompt: "Read `$S/researcher.md` first and follow it exactly", then the placeholder values (QUESTION, PERSPECTIVE, FOCUS, OUT=`$W/findings-<prefix>.json`, PREFIX, DATE, PAGE_TEXT=`$S/page-text.mjs`), and "Do not write any other file." Wait for all to finish. If one reports that it lacks WebSearch/WebFetch, stop and tell the user.
+3. **Merge.** `node $S/merge.mjs $W 3`. Read its counts. A page cited by several agents becomes one source; use the IDs shown in `digest.md`.
+4. **Verify in parallel.** One `general-purpose` subagent per `checklist-<n>.json`, `model: haiku`, background: "Read `$S/verifier.md` first and follow it exactly. CHECKLIST=`$W/checklist-<n>.json`, OUT=`$W/verdicts-<n>.json`, PAGE_TEXT=`$S/page-text.mjs`. Do not write any other file." Then run `merge.mjs` again; `sources.json` now carries `verified` per source. If a source you need for a key number or chart is only `partial`, read `missing` in its verdict. Move the findings that rest on the missing evidence into a `dropped` array in their findings file, remove that source's verdict, run `merge.mjs` and have the new checklist verified into the next free `verdicts-<n>.json`. Never change a verdict yourself.
 5. **Synthesise (main model, not a subagent).** Read `$W/digest.md` and `$W/sources.json`. Write `$W/report.json` per `schema.md`, with `"sources": "sources.json"` (never copy or edit source status by hand):
    - Lead with the answer. Bottom line: 3-5 items, each with confidence and at least one citation.
    - Organise sections by what the reader needs to understand, not necessarily one per perspective. Each section: 1-3 sentence summary, 3-6 points.
    - Cite sources whose status is `verified` or `partial`. A `failed` source is never cited. An `unchecked` one (unreachable for the verifier) only when the research agent's evidence is plausible and nothing contradicts it; the source list shows "not re-checked".
    - Key numbers and charts: verified sources only, and never mix sources or methods in one chart. Forecasts are labelled forecast, always with who made them. Add a chart only if it shows a comparison or trend faster than a sentence would; 0-3 charts per report.
+   - If the answer rests on one long paper, read its relevant sections yourself with `node $S/page-text.mjs '<url>'` before you write. If you use something no agent recorded, add it as `$W/findings-lead.json` (same shape, prefix `lead`), run `merge.mjs` again and have the source verified like the others.
    - Name disagreements honestly in `tensions`. Concise: aim for a 6-10 minute read.
    - Copy: plain English, no em or en dashes (use a comma, colon or new sentence; ranges with a hyphen). Never add a number that is not in the findings.
 6. **Render and check.** `node $S/render.mjs $W/report.json $R/<slug>.html`, then `node $S/check.mjs $W/report.json $R/<slug>.html`. Fix every FAIL in `report.json` and re-render. Look at the WARNs and fix what you can.

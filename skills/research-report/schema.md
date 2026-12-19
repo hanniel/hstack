@@ -1,6 +1,6 @@
 # report.json
 
-The input of `render.mjs`. Written by the main model in the synthesis step. Text fields may use `**bold**` and citation markers: `[pay-s1]` or `[pay-s1, reg-s2]` (source IDs from `sources`). Sources are numbered in order of first citation; uncited sources are left out of the HTML.
+The input of `render.mjs`. Written by the main model in the synthesis step. Text fields may use `**bold**`, code in backticks (commands, function names) and citation markers: `[pay-s1]` or `[pay-s1, reg-s2]` (source IDs from `sources`). Sources are numbered in order of first citation; uncited sources are left out of the HTML.
 
 ```json
 {
@@ -51,7 +51,7 @@ The input of `render.mjs`. Written by the main model in the synthesis step. Text
 }
 ```
 
-Normally `sources` is the string `"sources.json"`: the file `merge.mjs` wrote next to `report.json`, with verification status merged in. An inline array of the shape above also works.
+Normally `sources` is the string `"sources.json"`: the file `merge.mjs` wrote next to `report.json`, with verification status merged in. A page cited by several agents is listed once; the other agents' IDs are in its `aliases` and still work as citations. An inline array of the shape above also works.
 
 Rules enforced by `check.mjs`: one h1, nothing loaded from outside the file, no em or en dashes, every citation resolves, no `failed` source cited, every bottom-line item cited, key numbers and charts from `verified` sources only.
 
